@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="el"><head><meta charset="utf-8"><title>GymOS – Διαχείριση Γυμναστηρίου</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -44,6 +45,78 @@ dialog::backdrop{background:#000a}
 <div id="app"><nav id="nav"></nav><main id="main"><div class="empty">Φόρτωση…</div></main></div>
 <dialog id="dlg"><div id="dc"></div></dialog><div id="toast"></div>
 <script>
+/* ---- Standalone mode: browser storage + demo data (always used, works anywhere) ---- */
+{(function(){
+  const KEY='gymos_demo_v1',COLS=['members','plans','subs','payments'];
+  let mem=null,seq=0;
+  const ld=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const off=n=>{const d=new Date();d.setDate(d.getDate()+n);return ld(d)};
+  const offM=n=>{const d=new Date();d.setMonth(d.getMonth()+n);return ld(d)};
+  function seed(){
+    const plans=[['p1','Μηνιαία',1,40],['p2','Τρίμηνη',3,100],['p3','Εξάμηνη',6,180],['p4','Ετήσια',12,320]]
+      .map(([id,name,months,price])=>({id,name,months,days:0,price}));
+    const people=[
+      ['Μαρία Παπαδοπούλου','2310 000 001','demo1@example.com',-5,'p4',0,'full'],
+      ['Γιώργος Νικολάου','2310 000 002','demo2@example.com',-3,'p1',0,'full'],
+      ['Ελένη Ιωάννου','2310 000 003','demo3@example.com',-4,'p2',0,'partial'],
+      ['Δημήτρης Κωνσταντίνου','2310 000 004','demo4@example.com',-8,'p3',-5,'full'],
+      ['Κατερίνα Αθανασίου','2310 000 005','demo5@example.com',-2,'p1',-1,'full'],
+      ['Νίκος Γεωργίου','2310 000 006','demo6@example.com',-6,'p2',-4,'full'],
+      ['Σοφία Δημητρίου','2310 000 007','demo7@example.com',-1,'p1',0,'none'],
+      ['Παναγιώτης Μακρής','2310 000 008','demo8@example.com',-7,'p3',-8,'full'],
+      ['Άννα Βασιλείου','2310 000 009','demo9@example.com',-3,'p2',-3,'full'],
+      ['Χρήστος Αλεξίου','2310 000 010','demo10@example.com',-2,'p1',-2,'full'],
+      ['Ιωάννα Σταύρου','2310 000 011','demo11@example.com',-9,'p4',-9,'full'],
+      ['Κώστας Ραφαήλ','2310 000 012','demo12@example.com',0,null,0,'none']
+    ];
+    const members=[],subs=[],payments=[];
+    people.forEach((p,i)=>{
+      const mid='m'+(i+1),pl=plans.find(x=>x.id===p[4]);
+      members.push({id:mid,name:p[0],phone:p[1],email:p[2],joined:offM(p[3])});
+      if(!pl)return;
+      const start=offM(p[5]);const d=new Date(start+'T12:00:00');
+      const day=d.getDate();d.setMonth(d.getMonth()+pl.months);if(d.getDate()!==day)d.setDate(0);d.setDate(d.getDate()-1);
+      const sid='s'+(i+1);
+      subs.push({id:sid,memberId:mid,planId:pl.id,planName:pl.name,start,end:ld(d),price:pl.price,renewal:false,cancelled:false,created:start});
+      if(p[6]==='full')payments.push({id:'pay'+(i+1),memberId:mid,subId:sid,amount:pl.price,method:['cash','card','bank'][i%3],date:start});
+      if(p[6]==='partial')payments.push({id:'pay'+(i+1),memberId:mid,subId:sid,amount:Math.round(pl.price/2),method:'cash',date:start});
+    });
+    return {members,plans,subs,payments};
+  }
+  function load(){
+    if(mem)return mem;
+    try{const raw=localStorage.getItem(KEY);if(raw){mem=JSON.parse(raw);return mem}}catch(e){}
+    mem=seed();save();return mem;
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
+  const listeners={};
+  const notify=c=>(listeners[c]||[]).forEach(fn=>fn(snap(c)));
+  const snap=c=>({docs:load()[c].map(d=>{const {id,...rest}=d;return {id,data:()=>JSON.parse(JSON.stringify(rest))}})});
+  const dbApi={collection:c=>({
+    onSnapshot(fn){(listeners[c]=listeners[c]||[]).push(fn);setTimeout(()=>fn(snap(c)),0);return()=>{}},
+    async add(d){const id='n'+Date.now().toString(36)+(seq++);load()[c].push({id,...d});save();notify(c);return {id}},
+    doc:id=>({
+      async update(d){const a=load()[c],i=a.findIndex(x=>x.id===id);if(i>=0)a[i]={...a[i],...d};save();notify(c)},
+      async delete(){const db0=load();db0[c]=db0[c].filter(x=>x.id!==id);save();notify(c)}
+    })
+  })};
+  window.claude={async use(n){
+    if(n==='db')return dbApi;
+    if(n==='user')return {canEdit:()=>true};
+    if(n==='downloads')return {async save({filename,data}){
+      const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;
+      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}};
+    return null;
+  }};
+  window.addEventListener('DOMContentLoaded',()=>{
+    const n=document.createElement('div');
+    n.style.cssText='position:fixed;right:12px;bottom:12px;z-index:50;font:12px system-ui,sans-serif;color:#9a9aa2;background:#141416;border:1px solid #2a2a2e;border-radius:10px;padding:8px 12px;max-width:260px';
+    n.innerHTML='Demo: δοκιμαστικά δεδομένα, αποθηκεύονται μόνο στον browser σου. <a href="#" style="color:#f4f4f5">Επαναφορά</a>';
+    n.querySelector('a').onclick=e=>{e.preventDefault();try{localStorage.removeItem(KEY)}catch(x){}location.reload()};
+    document.body.appendChild(n);
+  });
+})()}
+
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0'),ld=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),pd=s=>new Date(s+'T12:00:00');
 const today=()=>ld(new Date()),addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ld(d)};
