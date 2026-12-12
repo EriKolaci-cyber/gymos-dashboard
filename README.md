@@ -76,4 +76,4 @@ Page (abstract)         render() contract, toast(), openDialog(), table()
 Manual test cases are in [`docs/TEST_CASES.md`](docs/TEST_CASES.md). Bugs found while testing are documented in [`docs/BUG_REPORTS.md`](docs/BUG_REPORTS.md).
 
 ## Note
-This project was created with AI-assisted tools as part of my transition into software testing and QA.
+This project was created with AI-assisted tools 
