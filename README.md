@@ -40,7 +40,7 @@ gymos-dashboard/
 │   └── app.js                    # GymApp (shell) and the page registry
 ├── docs/
 │   ├── TEST_CASES.md
-│   └── BUG_REPORTS.md
+│   
 ├── LICENSE
 └── README.md
 ```
@@ -73,7 +73,7 @@ Page (abstract)         render() contract, toast(), openDialog(), table()
 2. Open `index.html` in your browser.
 
 ## Testing
-Manual test cases are in [`docs/TEST_CASES.md`](docs/TEST_CASES.md). Bugs found while testing are documented in [`docs/BUG_REPORTS.md`](docs/BUG_REPORTS.md).
+Manual test cases are in [`docs/TEST_CASES.md`](docs/TEST_CASES.md). 
 
 ## Note
 This project was created with AI-assisted tools 
