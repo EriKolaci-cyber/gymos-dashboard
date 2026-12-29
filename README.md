@@ -108,7 +108,7 @@ classDiagram
 - **Manual:** [`docs/TEST_CASES.md`](docs/TEST_CASES.md) lists the browser checks with their latest results, including the ones that have not been run.
 
 ## Note
-This project was created with AI-assisted tools
+I built this project with the help of AI-assisted development tools. I set the requirements, chose the design direction and reviewed the result.
 
 ## License
 [MIT](LICENSE)
