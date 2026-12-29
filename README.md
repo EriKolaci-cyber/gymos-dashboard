@@ -57,16 +57,36 @@ gymos-dashboard/
 ```
 
 ## Architecture
-```
-Page (abstract)         render() contract, toast(), openDialog(), table()
-├── ChartPage           bars(), donut(), kpi()
-│   ├── DashboardPage
-│   ├── FinancePage
-│   └── ReportsPage
-├── FormPage            fobj(), planOpts(), subFields() (shared by member and subscription forms)
-│   ├── MembersPage
-│   └── SubscriptionsPage
-└── ExpiriesPage
+Business rules, storage and screens live in separate files. Every screen inherits its shared behaviour from an abstract base class:
+
+```mermaid
+classDiagram
+  class Page {
+    <<abstract>>
+    render()*
+    toast()
+    openDialog()
+    table()
+    statusFilter()
+  }
+  class ChartPage {
+    bars()
+    donut()
+    kpi()
+  }
+  class FormPage {
+    fobj()
+    planOpts()
+    subFields()
+  }
+  Page <|-- ChartPage
+  Page <|-- FormPage
+  Page <|-- ExpiriesPage
+  ChartPage <|-- DashboardPage
+  ChartPage <|-- FinancePage
+  ChartPage <|-- ReportsPage
+  FormPage <|-- MembersPage
+  FormPage <|-- SubscriptionsPage
 ```
 
 | Pattern | Where | Why |
