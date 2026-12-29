@@ -2,19 +2,28 @@
 
 A web-based dashboard for managing a gym's day-to-day operations: members, subscriptions, payments, expiring memberships, financial tracking and reports, with CSV export.
 
+[![Tests](https://github.com/EriKolaci-cyber/gymos-dashboard/actions/workflows/tests.yml/badge.svg)](https://github.com/EriKolaci-cyber/gymos-dashboard/actions/workflows/tests.yml)
+
+<p>
+<img src="docs/images/desktop.jpg" alt="GymOS dashboard on a desktop screen" width="74%">
+<img src="docs/images/mobile.jpg" alt="GymOS dashboard on a phone" width="21.4%">
+</p>
+
 ## Live demo
 https://erikolaci-cyber.github.io/gymos-dashboard/
 
-The demo uses fictional members and stores data only in your browser (localStorage). A "Demo" notice with a reset button is shown in the corner.
+The demo uses fictional members and stores data only in your browser (localStorage). A demo notice with a reset link is shown in the app. The interface is in Greek.
 
 ## Features
+- Expiry timeline that shows who is about to lapse, from 30 days back to 90 days ahead
 - Dashboard with member counts, active and expired subscriptions, monthly revenue and outstanding amounts
 - Member management
-- Subscription plans and subscription tracking
-- Payment records (full and partial payments)
+- Subscription plans; an early renewal starts when the current period ends, so no paid day is lost
+- Payment records (full and partial), with zero, negative and excessive amounts rejected
 - Expiry list for subscriptions ending soon
 - Financial overview and reports
-- CSV export
+- CSV export that neutralises spreadsheet formulas
+- Keyboard access, phone layout and reduced-motion support
 
 ## Tech
 HTML, CSS and vanilla JavaScript. No build step and no dependencies.
@@ -39,23 +48,45 @@ gymos-dashboard/
 │   │   └── expiries-page.js      # ExpiriesPage extends Page
 │   └── app.js                    # GymApp (shell) and the page registry
 ├── docs/
-│   ├── TEST_CASES.md
-│   
+│   ├── images/
+│   └── TEST_CASES.md
+├── tests/                        # test harness, runner and domain tests
+├── CHANGELOG.md
 ├── LICENSE
 └── README.md
 ```
 
 ## Architecture
-```
-Page (abstract)         render() contract, toast(), openDialog(), table()
-├── ChartPage           bars(), donut(), kpi()
-│   ├── DashboardPage
-│   ├── FinancePage
-│   └── ReportsPage
-├── FormPage            fobj(), planOpts(), subFields() (shared by member and subscription forms)
-│   ├── MembersPage
-│   └── SubscriptionsPage
-└── ExpiriesPage
+Business rules, storage and screens live in separate files. Every screen inherits its shared behaviour from an abstract base class:
+
+```mermaid
+classDiagram
+  class Page {
+    <<abstract>>
+    render()*
+    toast()
+    openDialog()
+    table()
+    statusFilter()
+  }
+  class ChartPage {
+    bars()
+    donut()
+    kpi()
+  }
+  class FormPage {
+    fobj()
+    planOpts()
+    subFields()
+  }
+  Page <|-- ChartPage
+  Page <|-- FormPage
+  Page <|-- ExpiriesPage
+  ChartPage <|-- DashboardPage
+  ChartPage <|-- FinancePage
+  ChartPage <|-- ReportsPage
+  FormPage <|-- MembersPage
+  FormPage <|-- SubscriptionsPage
 ```
 
 | Pattern | Where | Why |
@@ -73,7 +104,11 @@ Page (abstract)         render() contract, toast(), openDialog(), table()
 2. Open `index.html` in your browser.
 
 ## Testing
-Manual test cases are in [`docs/TEST_CASES.md`](docs/TEST_CASES.md). 
+- **Automated:** 22 tests cover subscription status, renewals, payments, CSV and text escaping. Run them with `node tests/run.mjs` (Node 22, no packages to install) or open `tests/index.html` through a local web server. GitHub Actions runs them on every push.
+- **Manual:** [`docs/TEST_CASES.md`](docs/TEST_CASES.md) lists the browser checks with their latest results, including the ones that have not been run.
 
 ## Note
-This project was created with AI-assisted tools 
+This project was created with AI-assisted tools
+
+## License
+[MIT](LICENSE)

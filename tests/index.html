@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tests</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{background:#08090a;color:#e8eaec;font:15px/1.6 ui-monospace,monospace;padding:24px}.bad{color:#ff7a6e}</style></head><body>
+<h1 id="sum">Running…</h1><ul id="list"></ul>
+<script src="../js/utils.js"></script>
+<script src="../js/domain.js"></script>
+<script src="suite.js"></script>
+<script src="domain.test.js"></script>
+<script>
+TestSuite.run().then(results => {
+  const failed = results.filter(r => !r.ok).length;
+  document.getElementById("sum").textContent = `${results.length - failed} passed, ${failed} failed`;
+  results.forEach(r => {
+    const li = document.createElement("li");
+    li.textContent = (r.ok ? "ok: " : "FAIL: ") + r.name + (r.ok ? "" : ` (${r.message})`);
+    if (!r.ok) li.className = "bad";
+    document.getElementById("list").append(li);
+  });
+});
+</script></body></html>
