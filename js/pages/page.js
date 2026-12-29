@@ -40,13 +40,13 @@ class ChartPage extends Page {
     const mx=Math.max(...v,1),w=600,h=160,bw=w/v.length;
     return `<svg viewBox="0 0 ${w} ${h+22}" class="ch">`+v.map((x,i)=> {
       const bh=x/mx*(h-18);
-      return `<rect x="${i*bw+bw*.18}" y="${h-bh}" width="${bw*.64}" height="${bh}" rx="3" fill="${o.c||'#f4f4f5'}" opacity=".85"/><text x="${i*bw+bw/2}" y="${h-bh-4}" text-anchor="middle" class="v">${o.m?Math.round(x):x}</text><text x="${i*bw+bw/2}" y="${h+16}" text-anchor="middle" class="l">${ml(k[i])}</text>`
+      return `<rect x="${i*bw+bw*.18}" y="${h-bh}" width="${bw*.64}" height="${bh}" rx="2" class="bar-v" style="--i:${i};fill:${o.c||'var(--ac)'}"/><text x="${i*bw+bw/2}" y="${h-bh-4}" text-anchor="middle" class="v">${o.m?Math.round(x):x}</text><text x="${i*bw+bw/2}" y="${h+16}" text-anchor="middle" class="l">${ml(k[i])}</text>`
     }).join('')+'</svg>'
   }
 
   donut(a,b) {
     const t=a+b||1,c=2*Math.PI*45,d=a/t*c;
-    return `<svg viewBox="0 0 120 120" class="dn"><circle cx="60" cy="60" r="45" fill="none" stroke="#3a3a3f" stroke-width="14"/><circle cx="60" cy="60" r="45" fill="none" stroke="#f4f4f5" stroke-width="14" stroke-dasharray="${d} ${c-d}" transform="rotate(-90 60 60)"/><text x="60" y="65" class="dv">${Math.round(a/t*100)}%</text></svg>`
+    return `<svg viewBox="0 0 120 120" class="dn"><circle cx="60" cy="60" r="45" fill="none" stroke="#23282a" stroke-width="5"/><circle cx="60" cy="60" r="45" fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-width="5" stroke-dasharray="${d} ${c-d}" transform="rotate(-90 60 60)"/><text x="60" y="65" class="dv">${Math.round(a/t*100)}%</text></svg>`
   }
 
   kpi(l,v,s,c) {

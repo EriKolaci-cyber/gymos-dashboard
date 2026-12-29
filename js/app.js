@@ -16,7 +16,7 @@ const { pad, format: ld, parse: pd, today, addDays: addD, periodEnd: addM, diffD
         lastMonthKeys: mkeys, endOfMonth: eom, monthLabel: ml } = DateUtil;
 const { euro: eur } = Money;
 const MN = DateUtil.MONTHS_SHORT;
-const NAV=[['dash','Dashboard'],['members','Μέλη'],['subs','Συνδρομές'],['exp','Λήξεις'],['fin','Οικονομικά'],['rep','Αναφορές']];
+const NAV=[['dash','Επισκόπηση'],['members','Μέλη'],['subs','Συνδρομές'],['exp','Λήξεις'],['fin','Οικονομικά'],['rep','Αναφορές']];
 const gym = new GymLedger(), D = gym.data, got = {};
 let db, admin = false, page = 'dash', F = { q: '', st: '', pay: '' };
 const METH={cash:'Μετρητά',card:'Κάρτα',bank:'Τραπεζική μεταφορά'};
@@ -28,7 +28,7 @@ const mst = id => gym.memberStatus(id), mdue = id => gym.memberDue(id), pays = i
 /* ---- application shell (navigation and rendering) ---- */
 class GymApp {
   /** @param {Object<string, Page>} pages  the page instances, by name */
-  constructor(pages) { this.pages = pages; }
+  constructor(pages) { this.pages = pages; this.entering = true; }
 
   async init() {
     this.buildNav();
@@ -48,16 +48,20 @@ class GymApp {
 
   buildNav() {
     $('#nav').innerHTML = '<div class="logo">GYM<span>OS</span></div>' +
-      NAV.map(([key, label]) => `<button class="${page === key ? 'on' : ''}" onclick="go('${key}')">${label}</button>`).join('') +
+      NAV.map(([key, label]) => `<button class="${page === key ? 'on' : ''}" ${page === key ? 'aria-current="page"' : ''} onclick="go('${key}')">${label}</button>`).join('') +
       `<div class="role">Ρόλος: ${admin ? 'Διαχειριστής' : 'Υπάλληλος'}</div>`;
   }
 
-  go(target) { page = target; this.buildNav(); this.render(); scrollTo(0, 0); }
+  go(target) { page = target; this.entering = true; this.render(); scrollTo(0, 0); }
 
   render() {
     if (Object.keys(got).length < 4) return;
     this.buildNav();
-    $('#main').innerHTML = this.pages[page].render();
+    const main = $('#main');
+    main.innerHTML = this.pages[page].render();
+    // Entrance motion plays when a page opens, not on every data change.
+    main.classList.remove('enter');
+    if (this.entering) { void main.offsetWidth; main.classList.add('enter'); this.entering = false; }
   }
 }
 /* ---- page registry (one instance per page; GymApp picks one by name) ---- */

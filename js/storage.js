@@ -17,27 +17,27 @@ class DemoDataFactory {
   static create() {
     const plans = [["p1", "Μηνιαία", 1, 40], ["p2", "Τρίμηνη", 3, 100], ["p3", "Εξάμηνη", 6, 180], ["p4", "Ετήσια", 12, 320]]
       .map(([id, name, months, price]) => ({ id, name, months, days: 0, price }));
-    // [name, phone, email, joined (months ago), plan id, subscription start (months ago), payment: full | partial | none]
+    // [name, phone, email, joined (months ago), plan id, subscription start (months ago, extra days), payment: full | partial | none]
     const people = [
-      ["Μαρία Παπαδοπούλου", "2310 000 001", "demo1@example.com", -5, "p4", 0, "full"],
-      ["Γιώργος Νικολάου", "2310 000 002", "demo2@example.com", -3, "p1", 0, "full"],
-      ["Ελένη Ιωάννου", "2310 000 003", "demo3@example.com", -4, "p2", 0, "partial"],
-      ["Δημήτρης Κωνσταντίνου", "2310 000 004", "demo4@example.com", -8, "p3", -5, "full"],
-      ["Κατερίνα Αθανασίου", "2310 000 005", "demo5@example.com", -2, "p1", -1, "full"],
-      ["Νίκος Γεωργίου", "2310 000 006", "demo6@example.com", -6, "p2", -4, "full"],
-      ["Σοφία Δημητρίου", "2310 000 007", "demo7@example.com", -1, "p1", 0, "none"],
-      ["Παναγιώτης Μακρής", "2310 000 008", "demo8@example.com", -7, "p3", -8, "full"],
-      ["Άννα Βασιλείου", "2310 000 009", "demo9@example.com", -3, "p2", -3, "full"],
-      ["Χρήστος Αλεξίου", "2310 000 010", "demo10@example.com", -2, "p1", -2, "full"],
-      ["Ιωάννα Σταύρου", "2310 000 011", "demo11@example.com", -9, "p4", -9, "full"],
-      ["Κώστας Ραφαήλ", "2310 000 012", "demo12@example.com", 0, null, 0, "none"]
+      ["Μαρία Παπαδοπούλου", "2310 000 001", "demo1@example.com", -5, "p4", 0, -3, "full"],
+      ["Γιώργος Νικολάου", "2310 000 002", "demo2@example.com", -3, "p1", 0, -25, "full"],
+      ["Ελένη Ιωάννου", "2310 000 003", "demo3@example.com", -4, "p2", 0, -40, "partial"],
+      ["Δημήτρης Κωνσταντίνου", "2310 000 004", "demo4@example.com", -8, "p3", -5, -8, "full"],
+      ["Κατερίνα Αθανασίου", "2310 000 005", "demo5@example.com", -2, "p1", -1, -2, "full"],
+      ["Νίκος Γεωργίου", "2310 000 006", "demo6@example.com", -6, "p2", -4, 14, "full"],
+      ["Σοφία Δημητρίου", "2310 000 007", "demo7@example.com", -1, "p1", 0, -18, "none"],
+      ["Παναγιώτης Μακρής", "2310 000 008", "demo8@example.com", -9, "p3", -8, 0, "full"],
+      ["Άννα Βασιλείου", "2310 000 009", "demo9@example.com", -3, "p2", -3, 3, "full"],
+      ["Χρήστος Αλεξίου", "2310 000 010", "demo10@example.com", -2, "p1", -2, 0, "full"],
+      ["Ιωάννα Σταύρου", "2310 000 011", "demo11@example.com", -10, "p4", -9, -6, "full"],
+      ["Κώστας Ραφαήλ", "2310 000 012", "demo12@example.com", 0, null, 0, 0, "none"]
     ];
     const members = [], subs = [], payments = [];
-    people.forEach(([name, phone, email, joinedMonths, planId, startMonths, payment], i) => {
+    people.forEach(([name, phone, email, joinedMonths, planId, startMonths, startDays, payment], i) => {
       const memberId = "m" + (i + 1), plan = plans.find(p => p.id === planId);
       members.push({ id: memberId, name, phone, email, joined: DemoDataFactory.#dateOffset("month", joinedMonths) });
       if (!plan) return;
-      const start = DemoDataFactory.#dateOffset("month", startMonths), subId = "s" + (i + 1);
+      const start = DateUtil.addDays(DemoDataFactory.#dateOffset("month", startMonths), startDays), subId = "s" + (i + 1);
       subs.push({ id: subId, memberId, planId: plan.id, planName: plan.name, start, end: DateUtil.periodEnd(start, plan.months),
         price: plan.price, renewal: false, cancelled: false, created: start });
       if (payment === "full") payments.push({ id: "pay" + (i + 1), memberId, subId, amount: plan.price, method: ["cash", "card", "bank"][i % 3], date: start });
@@ -128,14 +128,14 @@ class DemoBanner {
   show() {
     window.addEventListener("DOMContentLoaded", () => {
       const note = document.createElement("div");
-      note.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:50;font:12px system-ui,sans-serif;color:#9a9aa2;background:#141416;border:1px solid #2a2a2e;border-radius:10px;padding:8px 12px;max-width:260px";
-      note.innerHTML = 'Demo: δοκιμαστικά δεδομένα, αποθηκεύονται μόνο στον browser σου. <a href="#" style="color:#f4f4f5">Επαναφορά</a>';
+      note.className = "demo";
+      note.innerHTML = 'Demo: δοκιμαστικά δεδομένα, αποθηκεύονται μόνο στον browser σου. <a href="#">Επαναφορά</a>';
       note.querySelector("a").onclick = event => { event.preventDefault(); this.database.reset(); location.reload(); };
       document.body.appendChild(note);
     });
   }
 }
 
-const demoDatabase = new LocalDatabase("gymos_demo_v1");
+const demoDatabase = new LocalDatabase("gymos_demo_v2");
 window.claude = new LocalRuntime(demoDatabase);
 new DemoBanner(demoDatabase).show();

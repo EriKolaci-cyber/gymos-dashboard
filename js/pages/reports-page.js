@@ -10,7 +10,7 @@ class ReportsPage extends ChartPage {
     });
     const nw=K.map(k=>D.members.filter(m=>inM(m.joined,k)).length),rn=K.map(k=>D.subs.filter(s=>s.renewal&&inM(s.start,k)).length),cn=K.map(k=>D.subs.filter(s=>s.cancelled&&inM(s.cancelDate,k)).length),rv=K.map(k=>revIn(k));
     const act=D.members.filter(m=>mst(m.id)==='Ενεργή').length,c=(t,h)=>`<div class="card"><h2>${t}</h2>${h}</div>`;
-    return `<h1>Αναφορές και στατιστικά</h1><div class="grid g2">${c('Εξέλιξη ενεργών συνδρομητών ανά μήνα',this.bars(evo,K))}${c('Έσοδα ανά μήνα (€)',this.bars(rv,K,{m:1,c:'#a1a1aa'}))}${c('Νέες εγγραφές',this.bars(nw,K))}${c('Ανανεώσεις',this.bars(rn,K,{c:'#a1a1aa'}))}${c('Ακυρώσεις',this.bars(cn,K,{c:'#f87171'}))}${c('Ενεργά / ανενεργά μέλη',this.donut(act,D.members.length-act)+`<div class="ks" style="text-align:center;margin-top:8px">${act} ενεργά · ${D.members.length-act} ανενεργά</div>`)}</div>`
+    return `<h1>Αναφορές και στατιστικά</h1><div class="grid g2">${c('Εξέλιξη ενεργών συνδρομητών ανά μήνα',this.bars(evo,K))}${c('Έσοδα ανά μήνα (€)',this.bars(rv,K,{m:1,c:'#8b9698'}))}${c('Νέες εγγραφές',this.bars(nw,K))}${c('Ανανεώσεις',this.bars(rn,K,{c:'#8b9698'}))}${c('Ακυρώσεις',this.bars(cn,K,{c:'var(--bad)'}))}${c('Ενεργά / ανενεργά μέλη',this.donut(act,D.members.length-act)+`<div class="ks" style="text-align:center;margin-top:8px">${act} ενεργά · ${D.members.length-act} ανενεργά</div>`)}</div>`
   }
 
   async exportCsv() {
