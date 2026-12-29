@@ -21,9 +21,9 @@ class DemoDataFactory {
     const people = [
       ["Μαρία Παπαδοπούλου", "2310 000 001", "demo1@example.com", -5, "p4", 0, -3, "full"],
       ["Γιώργος Νικολάου", "2310 000 002", "demo2@example.com", -3, "p1", 0, -25, "full"],
-      ["Ελένη Ιωάννου", "2310 000 003", "demo3@example.com", -4, "p2", 0, -40, "partial"],
+      ["Ελένη Ιωάννου", "2310 000 003", "demo3@example.com", -5, "p2", 0, -40, "partial"],
       ["Δημήτρης Κωνσταντίνου", "2310 000 004", "demo4@example.com", -8, "p3", -5, -8, "full"],
-      ["Κατερίνα Αθανασίου", "2310 000 005", "demo5@example.com", -2, "p1", -1, -2, "full"],
+      ["Κατερίνα Αθανασίου", "2310 000 005", "demo5@example.com", -3, "p1", -1, -2, "full"],
       ["Νίκος Γεωργίου", "2310 000 006", "demo6@example.com", -6, "p2", -4, 14, "full"],
       ["Σοφία Δημητρίου", "2310 000 007", "demo7@example.com", -1, "p1", 0, -18, "none"],
       ["Παναγιώτης Μακρής", "2310 000 008", "demo8@example.com", -9, "p3", -8, 0, "full"],
@@ -32,6 +32,7 @@ class DemoDataFactory {
       ["Ιωάννα Σταύρου", "2310 000 011", "demo11@example.com", -10, "p4", -9, -6, "full"],
       ["Κώστας Ραφαήλ", "2310 000 012", "demo12@example.com", 0, null, 0, 0, "none"]
     ];
+    const earlierPeriods = { m2: 2, m3: 1, m5: 1 }; // members who have already renewed
     const members = [], subs = [], payments = [];
     people.forEach(([name, phone, email, joinedMonths, planId, startMonths, startDays, payment], i) => {
       const memberId = "m" + (i + 1), plan = plans.find(p => p.id === planId);
@@ -39,9 +40,17 @@ class DemoDataFactory {
       if (!plan) return;
       const start = DateUtil.addDays(DemoDataFactory.#dateOffset("month", startMonths), startDays), subId = "s" + (i + 1);
       subs.push({ id: subId, memberId, planId: plan.id, planName: plan.name, start, end: DateUtil.periodEnd(start, plan.months),
-        price: plan.price, renewal: false, cancelled: false, created: start });
+        price: plan.price, renewal: memberId in earlierPeriods, cancelled: false, created: start });
       if (payment === "full") payments.push({ id: "pay" + (i + 1), memberId, subId, amount: plan.price, method: ["cash", "card", "bank"][i % 3], date: start });
       if (payment === "partial") payments.push({ id: "pay" + (i + 1), memberId, subId, amount: Math.round(plan.price / 2), method: "cash", date: start });
+      let next = start;
+      for (let k = 1; k <= (earlierPeriods[memberId] || 0); k++) {
+        const from = DateUtil.addDays(DemoDataFactory.#dateOffset("month", startMonths - k * plan.months), startDays), id = subId + "-" + k;
+        subs.push({ id, memberId, planId: plan.id, planName: plan.name, start: from, end: DateUtil.addDays(next, -1),
+          price: plan.price, renewal: k < earlierPeriods[memberId], cancelled: false, created: from });
+        payments.push({ id: "pay" + id, memberId, subId: id, amount: plan.price, method: "card", date: from });
+        next = from;
+      }
     });
     return { members, plans, subs, payments };
   }
