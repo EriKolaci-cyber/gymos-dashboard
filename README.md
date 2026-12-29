@@ -109,3 +109,6 @@ classDiagram
 
 ## Note
 This project was created with AI-assisted tools
+
+## License
+[MIT](LICENSE)
