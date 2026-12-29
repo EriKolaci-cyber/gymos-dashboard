@@ -15,21 +15,32 @@ h1{margin:0 0 32px;font-size:clamp(32px,4vw,44px);font-weight:300;letter-spacing
 h2{font-size:14px;font-weight:500;margin:0 0 16px}h3{margin:0 0 16px;font-size:24px;font-weight:300;letter-spacing:-.02em}
 .lead h1{font-size:clamp(36px,5.6vw,68px);line-height:1.04;margin-bottom:48px}.lead h1 span{color:var(--mu)}
 
-.horizon{margin-bottom:56px}
-.field{position:relative;height:calc(var(--lanes)*44px + 28px);border-bottom:1px solid var(--bd);overflow:hidden;background:linear-gradient(90deg,var(--bd) 1px,transparent 1px) 0 0/25% 100%}
-.now{position:absolute;left:var(--x);top:0;bottom:0;width:1px;background:var(--tx)}
-.sweep{position:absolute;inset:0 auto 0 0;width:22%;background:linear-gradient(90deg,transparent,#7fc4b816);border-right:1px solid #7fc4b840;animation:sweep 11s linear infinite}
-.mark{all:unset;position:absolute;left:var(--x);top:calc(var(--l)*44px + 14px);display:flex;align-items:center;gap:9px;cursor:pointer;height:36px;margin-left:-5px;color:var(--c)}
-.mark.flip{flex-direction:row-reverse;transform:translateX(calc(-100% + 10px))}
+/* Horizon: --x is the place in time, --f how far the curve has fallen there (0 at today, 1 at the last day). */
+.horizon{--lanes:var(--wide);--step:34px;--drop:56px;--crest:calc(var(--lanes)*var(--step) + 20px);margin-bottom:40px}
+.hh{display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap}.hh h2{margin:0}
+.key{display:flex;gap:18px;font-size:12px}.key span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:1px}
+.field{position:relative;height:calc(var(--crest) + var(--drop) + 40px);overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 3%,#000 95%,transparent);mask:linear-gradient(90deg,transparent,#000 3%,#000 95%,transparent)}
+.scale{position:absolute;inset:0 112px 0 52px}
+.scale svg{position:absolute;left:0;top:var(--crest);width:100%;height:var(--drop);overflow:visible;pointer-events:none}
+.rim path{fill:none;stroke:#7fc4b8;stroke-opacity:.5;stroke-width:1.25;vector-effect:non-scaling-stroke}
+.scale .glint{left:-12%;width:152%;top:calc(var(--crest) - var(--drop)*.1);height:calc(var(--drop)*2.6);-webkit-mask:linear-gradient(90deg,transparent,#000,transparent) 0 0/22% 100% no-repeat;mask:linear-gradient(90deg,transparent,#000,transparent) 0 0/22% 100% no-repeat;animation:glint 9s linear infinite}
+.glint path{stroke:#eafffb;stroke-opacity:1;stroke-width:2}
+.dawn{position:absolute;left:var(--x);top:var(--crest);width:560px;height:300px;margin:-150px 0 0 -280px;background:radial-gradient(closest-side,#f1fffc38,#7fc4b81c 32%,transparent);animation:breathe 7s ease-in-out infinite;pointer-events:none}
+.mark{all:unset;box-sizing:border-box;--l:var(--w);--h:calc(var(--l)*var(--step));position:absolute;left:var(--x);top:calc(var(--crest) + var(--f)*var(--drop) - var(--h));display:flex;align-items:flex-start;gap:9px;height:34px;margin:-5px 0 0 -5px;cursor:pointer}
 .mark.ok{--c:var(--ok)}.mark.warn{--c:var(--warn)}.mark.bad{--c:var(--bad)}
-.mark i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;transition:transform .25s var(--ease)}
-.mark.warn i{animation:pulse 2.6s ease-out infinite}
-.mark span{color:var(--tx);font-size:13px;line-height:1.2;white-space:nowrap}.mark small{display:block;color:var(--mu);font:11px var(--num)}
-.mark:hover i{transform:scale(1.6)}.mark:focus-visible{outline:2px solid var(--ac);border-radius:6px}
-.ticks{position:relative;height:28px;font:12px var(--num);color:var(--mu)}
-.ticks span{position:absolute;left:var(--x);top:10px;transform:translateX(-50%);white-space:nowrap}.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
-@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(460%)}}
-@keyframes pulse{0%{box-shadow:0 0 0 0 #e9b87270}70%,100%{box-shadow:0 0 0 12px #e9b87200}}
+.mark::before{content:"";position:absolute;left:4.5px;top:10px;width:1px;height:calc(var(--h) - 5px);background:linear-gradient(var(--c),transparent);opacity:.55;transform-origin:bottom;transition:opacity .25s}
+.mark i{position:relative;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 14px -1px var(--c);flex:none;transition:transform .25s var(--ease)}
+.mark.bad i{background:var(--bg);border:2px solid var(--c);box-shadow:none}
+.mark.warn i::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--c);animation:pulse 2.8s ease-out infinite}
+.mark span{color:var(--tx);font-size:14px;line-height:1.15;margin-top:-3px;white-space:nowrap}.mark small{display:block;margin-top:2px;color:var(--mu);font-size:12px;font-variant-numeric:tabular-nums}.mark em{font-style:normal}
+.mark.warn small{color:var(--warn)}
+.mark:hover i{transform:scale(1.4)}.mark:hover::before{opacity:1}.mark:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:6px}
+.scale>span{font-size:12px;color:var(--mu)}
+.scale>span{position:absolute;left:var(--x);top:calc(var(--crest) + var(--f)*var(--drop) + 14px);transform:translateX(-50%);white-space:nowrap;font-variant-numeric:tabular-nums}.scale>.today{color:var(--tx);font-weight:500}
+@media(min-width:900px){.mark.w0{height:10px}.w0 span,.w0::before{display:none}}
+@keyframes glint{from{-webkit-mask-position:-40% 0;mask-position:-40% 0}70%,to{-webkit-mask-position:140% 0;mask-position:140% 0}}
+@keyframes breathe{50%{opacity:.6;transform:scale(1.08)}}
+@keyframes pulse{70%,to{transform:scale(3);opacity:0}}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:16px}
 .g2{grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr))}
@@ -53,7 +64,12 @@ input,select,textarea{background:var(--card2);color:var(--tx);border:1px solid #
 .bar input,.bar select{width:auto;flex:1;min-width:150px}
 label{display:block;font-size:13px;color:var(--mu);margin-bottom:14px}label input,label select{margin-top:6px}
 .fr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-dialog table{min-width:560px}
+table.fit{min-width:0}.fit td{white-space:normal;vertical-align:top}.fit td:last-child,.fit th:last-child{padding-right:0}.fit .act{text-align:right;vertical-align:middle}
+td small{display:block;margin-top:2px;color:var(--mu);font-size:12px}td small.bad{color:var(--bad)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-block:1px solid var(--bd);margin-bottom:32px}
+.plan{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr;gap:2px;padding:18px 16px;border-left:1px solid var(--bd);transition:background .2s}.plan:first-child{border-left:0}button.plan{cursor:pointer}button.plan:hover{background:var(--card)}button.plan:focus-visible{outline:2px solid var(--ac)}
+.plan b{font-weight:400;font-size:13px;color:var(--mu)}.plan span{font-size:24px;font-weight:300;letter-spacing:-.02em}.plan small{font-size:12px;color:var(--mu)}.plan.add{align-content:center;color:var(--ac);font-size:14px}
+.seg{display:inline-flex;gap:20px;margin-bottom:12px}.seg button{all:unset;cursor:pointer;font-size:14px;color:var(--mu);padding:4px 0;border-bottom:1px solid transparent}.seg button[aria-pressed=true]{color:var(--tx);border-color:var(--ac)}.seg button:focus-visible{outline:2px solid var(--ac);outline-offset:4px}
 dialog{background:var(--card);color:var(--tx);border:1px solid #2b3336;border-radius:14px;padding:24px;width:min(760px,94vw);max-height:90vh}
 dialog[open]{animation:rise .35s var(--ease)}dialog::backdrop{background:#040506cc}
 .ch{width:100%;height:auto}.ch .v{fill:var(--tx);font-size:12px}.ch .l{fill:var(--mu);font-size:12px}
@@ -65,15 +81,16 @@ dialog[open]{animation:rise .35s var(--ease)}dialog::backdrop{background:#040506
 .demo{padding:20px 48px 28px 256px;font-size:12px;color:var(--mu)}.demo a{color:var(--tx)}
 
 .enter>*{animation:rise .7s var(--ease) both}.enter>:nth-child(2){animation-delay:.08s}.enter>:nth-child(3){animation-delay:.16s}.enter>:nth-child(n+4){animation-delay:.24s}
-.enter .mark i{animation:pop .5s var(--ease) both;animation-delay:calc(.25s + var(--i)*60ms)}
+.enter .mark{animation:light .6s var(--ease) both;animation-delay:calc(.35s + var(--i)*70ms)}.enter .mark::before{animation:grow .7s var(--ease) both;animation-delay:calc(.35s + var(--i)*70ms)}
 .enter .bar-v{transform-box:fill-box;transform-origin:bottom;animation:grow .8s var(--ease) both;animation-delay:calc(.2s + var(--i)*50ms)}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes grow{from{transform:scaleY(0)}}@keyframes pop{from{transform:scale(0)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes grow{from{transform:scaleY(0)}}@keyframes light{from{opacity:0;transform:translateY(18px)}}
 
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:899px){
 #app{display:block;min-height:0}
 nav{position:fixed;inset:auto 0 0;height:auto;flex-direction:row;background:#0b0d0e;border:0;border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:20;overflow-x:auto}
 .logo,.role{display:none}nav button{flex:1 0 auto;text-align:center;font-size:12px;padding:12px 9px;white-space:nowrap}
-main{padding:32px 18px 16px}.fr{grid-template-columns:1fr}.card{padding:18px}.kpis .card{padding:16px 12px 18px 0}.ex{padding:20px 0}.lead h1{margin-bottom:36px}
-.mark span{font-size:12px}.demo{padding:12px 18px 96px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.sweep{display:none}}
+dialog{padding:16px}dialog .fit td,dialog .fit th{padding-right:6px}main{padding:32px 18px 16px}.fr{grid-template-columns:1fr}.card{padding:18px}.kpis .card{padding:16px 12px 18px 0}main .fit .act{display:none}.plans{grid-template-columns:1fr 1fr}.plan{border-left:0;padding:14px 8px 14px 0}.bar input{flex-basis:100%}.ex{padding:20px 0}.lead h1{margin-bottom:36px}
+.horizon{--lanes:var(--narrow);--step:36px;--drop:40px}.mark{--l:var(--n)}.scale{inset:0 66px 0 34px}.mark em{display:none}.mark span{font-size:13px}.dawn{width:340px;height:220px;margin:-110px 0 0 -170px}
+.mark.n0{height:10px}.n0 span,.n0::before{display:none}.demo{padding:12px 18px 96px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.glint{display:none}}

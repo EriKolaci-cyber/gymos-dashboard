@@ -3,15 +3,17 @@
 /** Subscriptions and plans: renewals, payments, cancellations and plan management. */
 class SubscriptionsPage extends FormPage {
   render() {
-    const pc=D.plans.map(p=>`<div class="item"><div><b>${esc(p.name)}</b><div class="ks">${p.months?p.months+' μήνες':p.days+' ημέρες'}</div></div><div><b>${eur(p.price)}</b>${admin?` <button class="btn s sm" aria-label="Επεξεργασία πακέτου" onclick="planForm('${p.id}')">✎</button> <button class="btn d sm" aria-label="Διαγραφή πακέτου" onclick="delPlan('${p.id}')">✕</button>`:''}</div></div>`).join('')||'<div class="empty">Δεν υπάρχουν πακέτα.</div>';
-    const rows=[...D.subs].sort((a,b)=>b.start.localeCompare(a.start)).slice(0,150).map(s=> {
-      const m=D.members.find(x=>x.id===s.memberId)|| {
-        name:'(διαγραμμένο)'
-      };
-      return `<tr><td><a href="#" style="color:inherit" onclick="profile('${s.memberId}');return false">${esc(m.name)}</a></td><td>${esc(s.planName)}</td><td>${fd(s.start)}</td><td>${fd(s.end)}</td><td>${eur(s.price)}</td><td>${dueOf(s)>0?`<span class="bad">${eur(dueOf(s))}</span>`:'—'}</td><td>${bd(sst(s),scl(sst(s)))}</td><td><button class="btn sm" onclick="renewForm('${s.memberId}')">Ανανέωση</button></td></tr>`
+    const length=p=>p.months?(p.months===1?'1 μήνας':p.months+' μήνες'):(p.days===1?'1 ημέρα':p.days+' ημέρες');
+    const plan=p=>`<b>${esc(p.name)}</b><span>${eur(p.price)}</span><small>${length(p)}</small>`;
+    const plans=D.plans.map(p=>admin?`<button class="plan" aria-label="Επεξεργασία πακέτου ${esc(p.name)}" onclick="planForm('${p.id}')">${plan(p)}</button>`:`<div class="plan">${plan(p)}</div>`).join('');
+    // By default one line per member; earlier periods are one tap away and in each member's profile.
+    const all=F.subs==='all',rows=D.subs.filter(s=>all||(cur(s.memberId)||{}).id===s.id).sort((a,b)=>all?b.start.localeCompare(a.start):a.end.localeCompare(b.end)).slice(0,150).map(s=> {
+      const m=D.members.find(x=>x.id===s.memberId),name=m?m.name:'(διαγραμμένο)',due=dueOf(s),renew=m&&!all&&diff(gym.coveredUntil(m.id)||s.end,today())<=30;
+      return `<tr${m?` class="cl" tabindex="0" onclick="profile('${m.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)profile('${m.id}')"`:''}><td><b>${esc(name)}</b><small>${esc(s.planName)} · ${eur(s.price)}</small></td><td>${fd(s.end)}<small>${this.until(s)}</small></td><td>${bd(sst(s),scl(sst(s)))}${due>0?`<small class="bad">Οφειλή ${eur(due)}</small>`:''}</td><td class="act">${renew?`<button class="btn sm" onclick="event.stopPropagation();renewForm('${m.id}')">Ανανέωση</button>`:''}</td></tr>`
     });
-    return `<h1>Συνδρομές</h1><div class="card" style="margin-bottom:16px"><div class="bar"><h2 style="margin:0;flex:1">Πακέτα συνδρομών</h2>${admin?`<button class="btn" onclick="planForm()">+ Νέο πακέτο</button>${D.plans.length?'':'<button class="btn s" onclick="seedPlans()">Δημιουργία βασικών πακέτων</button>'}`:''}</div>${pc}${admin?'':'<div class="ks">Τα πακέτα επεξεργάζεται μόνο ο διαχειριστής.</div>'}</div>
-  <div class="card"><h2>Όλες οι συνδρομές</h2>${this.table(['Μέλος','Πακέτο','Έναρξη','Λήξη','Τιμή','Οφειλή','Κατάσταση',''],rows)}</div>`
+    const view=(key,label)=>`<button aria-pressed="${(all?'all':'')===key}" onclick="F.subs='${key}';render()">${label}</button>`;
+    return `<h1>Συνδρομές</h1><section class="plans" aria-label="Πακέτα συνδρομών">${plans}${admin?`<button class="plan add" onclick="planForm()">+ Νέο πακέτο</button>${D.plans.length?'':'<button class="plan add" onclick="seedPlans()">Δημιουργία βασικών πακέτων</button>'}`:''}</section>
+  <div class="card"><div class="seg" role="group" aria-label="Προβολή συνδρομών">${view('','Τρέχουσες')}${view('all','Όλο το ιστορικό')}</div>${this.table(['Μέλος','Λήξη','Κατάσταση',null],rows,'fit')}</div>`
   }
 
   /** Checks the subscription fields of a form; returns a message or null. */
@@ -85,7 +87,7 @@ class SubscriptionsPage extends FormPage {
     const p=D.plans.find(x=>x.id===id)||{};
     this.openDialog(`<h3>${id?'Επεξεργασία πακέτου':'Νέο πακέτο'}</h3><form onsubmit="savePlan(event,'${id||''}')"><label>Όνομα<input name="name" required value="${esc(p.name)}" placeholder="π.χ. Μηνιαία"></label>
   <div class="fr"><label>Διάρκεια<input type="number" min="1" name="dur" required value="${p.months||p.days||''}"></label><label>Μονάδα<select name="unit"><option value="m" ${p.days?'':'selected'}>Μήνες</option><option value="d" ${p.days?'selected':''}>Ημέρες (custom)</option></select></label></div>
-  <label>Τιμή (€)<input type="number" step="0.01" name="price" min="0" required value="${p.price??''}"></label><button class="btn">Αποθήκευση</button></form>`)
+  <label>Τιμή (€)<input type="number" step="0.01" name="price" min="0" required value="${p.price??''}"></label><div class="bar" style="margin:0"><button class="btn">Αποθήκευση</button>${id?`<button type="button" class="btn d" onclick="delPlan('${id}')">Διαγραφή πακέτου</button>`:''}</div></form>`)
   }
 
   async savePlan(e,id) {
@@ -102,13 +104,16 @@ class SubscriptionsPage extends FormPage {
   }
 
   async delPlan(id) {
-    if (confirm('Διαγραφή πακέτου; Οι υπάρχουσες συνδρομές διατηρούνται.'))await db.collection('plans').doc(id).delete()
+    if (!confirm('Διαγραφή πακέτου; Οι υπάρχουσες συνδρομές διατηρούνται.'))return;
+    await db.collection('plans').doc(id).delete();
+    dlg.close();
+    this.toast('Το πακέτο διαγράφηκε')
   }
 
   async seedPlans() {
     for (const [n,m,p] of [['Μηνιαία',1,40],['Τρίμηνη',3,100],['Εξάμηνη',6,180],['Ετήσια',12,320]])await db.collection('plans').add({
       name:n,months:m,days:0,price:p
     });
-    this.toast('Δημιουργήθηκαν. Προσαρμόστε τις τιμές με το ✎')
+    this.toast('Δημιουργήθηκαν. Πατήστε ένα πακέτο για να αλλάξετε την τιμή του')
   }
 }

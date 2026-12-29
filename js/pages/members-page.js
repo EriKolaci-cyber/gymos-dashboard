@@ -8,12 +8,12 @@ class MembersPage extends FormPage {
     l.sort((a,b)=>(a.name||'').localeCompare(b.name||'','el'));
     const rows=l.map(m=> {
       const s=cur(m.id),st=mst(m.id),du=mdue(m.id);
-      return `<tr class="cl" tabindex="0" onclick="profile('${m.id}')" onkeydown="if(event.key==='Enter')profile('${m.id}')"><td><b>${esc(m.name)}</b></td><td>${esc(m.phone)}</td><td>${esc(m.email)}</td><td>${fd(m.joined)}</td><td>${s?esc(s.planName):'—'}</td><td>${s?fd(s.start):'—'}</td><td>${s?fd(s.end):'—'}</td><td>${s?(du>0?bd('Οφειλή '+eur(du),'bad'):bd('Εξοφλημένη','ok')):'—'}</td><td>${bd(st,scl(st))}</td></tr>`
+      return `<tr class="cl" tabindex="0" onclick="profile('${m.id}')" onkeydown="if(event.key==='Enter')profile('${m.id}')"><td><b>${esc(m.name)}</b><small>${esc(m.phone)||'—'}</small></td><td>${s?`${esc(s.planName)}<small>${fd(s.end)} · ${this.until(s)}</small>`:'—'}</td><td>${bd(st,scl(st))}${du>0?`<small class="bad">Οφειλή ${eur(du)}</small>`:''}</td></tr>`
     });
     return `<h1>Μέλη</h1><div class="bar"><input aria-label="Αναζήτηση μέλους" placeholder="Αναζήτηση με όνομα ή τηλέφωνο" value="${esc(F.q)}" oninput="F.q=this.value;keep(this)"><select aria-label="Κατάσταση" onchange="F.st=this.value;render()"><option value="">Όλες οι καταστάσεις</option>${['Ενεργή','Έληξε','Μελλοντική','Ακυρωμένη','Χωρίς συνδρομή'].map(x=>`<option ${F.st===x?'selected':''}>${x}</option>`).join('')}</select>
   <select aria-label="Πληρωμές" onchange="F.pay=this.value;render()"><option value="">Όλες οι πληρωμές</option><option value="due" ${F.pay==='due'?'selected':''}>Ανεξόφλητες</option><option value="paid" ${F.pay==='paid'?'selected':''}>Εξοφλημένες</option></select>
   <button class="btn" onclick="memberForm()">+ Νέο μέλος</button><button class="btn s" onclick="exportCsv()">Εξαγωγή CSV</button></div>
-  <div class="card">${this.table(['Ονοματεπώνυμο','Τηλέφωνο','Email','Εγγραφή','Συνδρομή','Έναρξη','Λήξη','Πληρωμή','Κατάσταση'],rows)}</div>`
+  <div class="card">${this.table(['Μέλος','Συνδρομή','Κατάσταση'],rows,'fit')}</div>`
   }
 
   keep(el) {
@@ -57,8 +57,8 @@ class MembersPage extends FormPage {
     const st=mst(id),du=mdue(id);
     this.openDialog(`<h3>${esc(m.name)} ${bd(st,scl(st))}</h3><div class="mu" style="margin-bottom:12px">${esc(m.phone)} · ${esc(m.email)||'—'}<br>Εγγραφή: ${fd(m.joined)}${du>0?` · <span class="bad">Οφειλή ${eur(du)}</span>`:''}</div>
   <div class="bar"><button class="btn sm" onclick="renewForm('${id}')">Ανανέωση</button><button class="btn s sm" onclick="memberForm('${id}')">Επεξεργασία</button>${admin?`<button class="btn d sm" onclick="delMember('${id}')">Διαγραφή</button>`:''}</div>
-  <h2>Ιστορικό συνδρομών</h2>${this.table(['Πακέτο','Τύπος','Έναρξη','Λήξη','Τιμή','Εισπράχθηκε','Κατάσταση',''],msubs(id).map(s=>`<tr><td>${esc(s.planName)}</td><td>${s.renewal?'Ανανέωση':'Εγγραφή'}</td><td>${fd(s.start)}</td><td>${fd(s.end)}</td><td>${eur(s.price)}</td><td>${eur(paidOf(s))}</td><td>${bd(sst(s),scl(sst(s)))}</td><td>${dueOf(s)>0?`<button class="btn sm" onclick="payForm('${s.id}')">Είσπραξη</button>`:''}${admin&&!s.cancelled?` <button class="btn d sm" onclick="cancelSub('${s.id}')">Ακύρωση</button>`:''}</td></tr>`))}
-  <h2 style="margin-top:16px">Πληρωμές</h2>${this.table(['Ημερομηνία','Ποσό','Τρόπος'],pays(id).sort((a,b)=>b.date.localeCompare(a.date)).map(p=>`<tr><td>${fd(p.date)}</td><td>${eur(p.amount)}</td><td>${METH[p.method]||''}</td></tr>`))}`)
+  <h2>Ιστορικό συνδρομών</h2>${this.table(['Συνδρομή','Εισπράχθηκε','Κατάσταση',''],msubs(id).map(s=>`<tr><td>${esc(s.planName)} · ${s.renewal?'Ανανέωση':'Εγγραφή'}<small>${fd(s.start)} έως ${fd(s.end)}</small></td><td>${eur(paidOf(s))}<small>από ${eur(s.price)}</small></td><td>${bd(sst(s),scl(sst(s)))}</td><td class="act">${dueOf(s)>0?`<button class="btn sm" onclick="payForm('${s.id}')">Είσπραξη</button>`:''}${admin&&!s.cancelled?` <button class="btn d sm" onclick="cancelSub('${s.id}')">Ακύρωση</button>`:''}</td></tr>`),'fit')}
+  <h2 style="margin-top:16px">Πληρωμές</h2>${this.table(['Ημερομηνία','Ποσό','Τρόπος'],pays(id).sort((a,b)=>b.date.localeCompare(a.date)).map(p=>`<tr><td>${fd(p.date)}</td><td>${eur(p.amount)}</td><td>${METH[p.method]||''}</td></tr>`),'fit')}`)
   }
 
   async delMember(id) {

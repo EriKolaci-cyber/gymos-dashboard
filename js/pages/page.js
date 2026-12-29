@@ -30,8 +30,14 @@ class Page {
     dlg.showModal()
   }
 
+  /** Expiry of a subscription in words, next to its date. */
+  until(s) {
+    const d=diff(s.end,today());
+    return s.cancelled?'ακυρώθηκε':d<0?`έληξε πριν ${-d} ημ.`:d===0?'λήγει σήμερα':`σε ${d} ημ.`;
+  }
+
   table(h,r,cls) {
-    return r.length?`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.join('')}</table></div>`:'<div class="empty">Δεν υπάρχουν εγγραφές.</div>';
+    return r.length?`<div class="tw"><table class="${cls||''}"><tr>${h.map(x=>x===null?'<th class="act"></th>':`<th>${x}</th>`).join('')}</tr>${r.join('')}</table></div>`:'<div class="empty">Δεν υπάρχουν εγγραφές.</div>';
   }
 }
 /** Base class for pages that draw charts and KPI cards. */
