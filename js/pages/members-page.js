@@ -3,16 +3,16 @@
 /** Members: list, filters, member forms, profile and deletion. */
 class MembersPage extends FormPage {
   render() {
-    const q=F.q.toLowerCase();
-    let l=D.members.filter(m=>(!q||(m.name||'').toLowerCase().includes(q)||(m.phone||'').includes(q))&&(!F.st||mst(m.id)===F.st)&&(!F.pay||(F.pay==='due'?mdue(m.id)>0:mdue(m.id)===0)));
+    const q=Html.searchable(F.q);
+    let l=D.members.filter(m=>(!q||Html.searchable(m.name).includes(q)||(m.phone||'').includes(q))&&(!F.st||mst(m.id)===F.st)&&(!F.pay||(F.pay==='due'?mdue(m.id)>0:mdue(m.id)===0)));
     l.sort((a,b)=>(a.name||'').localeCompare(b.name||'','el'));
     const rows=l.map(m=> {
       const s=cur(m.id),st=mst(m.id),du=mdue(m.id);
-      return `<tr class="cl" onclick="profile('${m.id}')"><td><b>${esc(m.name)}</b></td><td>${esc(m.phone)}</td><td>${esc(m.email)}</td><td>${fd(m.joined)}</td><td>${s?esc(s.planName):'—'}</td><td>${s?fd(s.start):'—'}</td><td>${s?fd(s.end):'—'}</td><td>${s?(du>0?bd('Οφειλή '+eur(du),'bad'):bd('Εξοφλημένη','ok')):'—'}</td><td>${bd(st,scl(st))}</td></tr>`
+      return `<tr class="cl" tabindex="0" onclick="profile('${m.id}')" onkeydown="if(event.key==='Enter')profile('${m.id}')"><td><b>${esc(m.name)}</b></td><td>${esc(m.phone)}</td><td>${esc(m.email)}</td><td>${fd(m.joined)}</td><td>${s?esc(s.planName):'—'}</td><td>${s?fd(s.start):'—'}</td><td>${s?fd(s.end):'—'}</td><td>${s?(du>0?bd('Οφειλή '+eur(du),'bad'):bd('Εξοφλημένη','ok')):'—'}</td><td>${bd(st,scl(st))}</td></tr>`
     });
-    return `<h1>Μέλη</h1><div class="bar"><input placeholder="Αναζήτηση με όνομα ή τηλέφωνο" value="${esc(F.q)}" oninput="F.q=this.value;keep(this)"><select onchange="F.st=this.value;render()"><option value="">Όλες οι καταστάσεις</option>${['Ενεργή','Έληξε','Μελλοντική','Ακυρωμένη','Χωρίς συνδρομή'].map(x=>`<option ${F.st===x?'selected':''}>${x}</option>`).join('')}</select>
-  <select onchange="F.pay=this.value;render()"><option value="">Όλες οι πληρωμές</option><option value="due" ${F.pay==='due'?'selected':''}>Ανεξόφλητες</option><option value="paid" ${F.pay==='paid'?'selected':''}>Εξοφλημένες</option></select>
-  <button class="btn" onclick="memberForm()">+ Νέο μέλος</button><button class="btn s" onclick="exportCsv()">Εξαγωγή σε Excel</button></div>
+    return `<h1>Μέλη</h1><div class="bar"><input aria-label="Αναζήτηση μέλους" placeholder="Αναζήτηση με όνομα ή τηλέφωνο" value="${esc(F.q)}" oninput="F.q=this.value;keep(this)"><select aria-label="Κατάσταση" onchange="F.st=this.value;render()"><option value="">Όλες οι καταστάσεις</option>${['Ενεργή','Έληξε','Μελλοντική','Ακυρωμένη','Χωρίς συνδρομή'].map(x=>`<option ${F.st===x?'selected':''}>${x}</option>`).join('')}</select>
+  <select aria-label="Πληρωμές" onchange="F.pay=this.value;render()"><option value="">Όλες οι πληρωμές</option><option value="due" ${F.pay==='due'?'selected':''}>Ανεξόφλητες</option><option value="paid" ${F.pay==='paid'?'selected':''}>Εξοφλημένες</option></select>
+  <button class="btn" onclick="memberForm()">+ Νέο μέλος</button><button class="btn s" onclick="exportCsv()">Εξαγωγή CSV</button></div>
   <div class="card">${this.table(['Ονοματεπώνυμο','Τηλέφωνο','Email','Εγγραφή','Συνδρομή','Έναρξη','Λήξη','Πληρωμή','Κατάσταση'],rows)}</div>`
   }
 
@@ -33,7 +33,8 @@ class MembersPage extends FormPage {
   }
 
   async saveMember(e,id) {
-    const f=this.fobj(e);
+    const f=this.fobj(e),bad=!f.name.trim()?'Συμπληρώστε ονοματεπώνυμο':!id&&pages.subs.subError(f);
+    if (bad)return this.toast(bad);
     try {
       const d= {
         name:f.name.trim(),phone:f.phone.trim(),email:f.email.trim(),joined:f.joined

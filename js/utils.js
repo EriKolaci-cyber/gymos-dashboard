@@ -36,11 +36,24 @@ class DateUtil {
 }
 
 class Money {
+  /** Rounds to cents, so sums of decimals compare correctly. */
+  static round = n => Math.round((+n || 0) * 100) / 100;
   static euro = n => (+n || 0).toLocaleString("el-GR", { style: "currency", currency: "EUR" });
 }
 
+class Csv {
+  /** Quotes a cell. Text that a spreadsheet would run as a formula is prefixed with an apostrophe. */
+  static cell = v => {
+    const text = String(v ?? ""), risky = typeof v !== "number" && /^[=+\-@\t\r]/.test(text);
+    return '"' + (risky ? "'" : "") + text.replace(/"/g, '""') + '"';
+  };
+  static row = cells => cells.map(Csv.cell).join(";");
+}
+
 class Html {
-  static ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
-  static esc = s => String(s ?? "").replace(/[&<>"]/g, c => Html.ESCAPES[c]);
+  static ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  static esc = s => String(s ?? "").replace(/[&<>"']/g, c => Html.ESCAPES[c]);
+  /** Lower case without accents, for searching Greek names. */
+  static searchable = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   static badge = (text, cssClass) => `<span class="b ${cssClass || ""}">${text}</span>`;
 }

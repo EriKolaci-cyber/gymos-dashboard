@@ -16,19 +16,19 @@ class ReportsPage extends ChartPage {
   async exportCsv() {
     const dl=await window.claude?.use('downloads');
     if (!dl)return this.toast('Η εξαγωγή δεν είναι διαθέσιμη');
-    const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"',h=['Ονοματεπώνυμο','Τηλέφωνο','Email','Εγγραφή','Συνδρομή','Έναρξη','Λήξη','Οφειλή','Κατάσταση'];
+    const h=['Ονοματεπώνυμο','Τηλέφωνο','Email','Εγγραφή','Συνδρομή','Έναρξη','Λήξη','Οφειλή','Κατάσταση'];
     const r=D.members.map(m=> {
       const s=cur(m.id);
-      return [m.name,m.phone,m.email,fd(m.joined),s?s.planName:'',s?fd(s.start):'',s?fd(s.end):'',mdue(m.id),mst(m.id)].map(c).join(';')
+      return [m.name,m.phone,m.email,fd(m.joined),s?s.planName:'',s?fd(s.start):'',s?fd(s.end):'',mdue(m.id),mst(m.id)]
     });
     try {
       await dl.save({
-        filename:'meli-gymnastiriou.csv',data:new Blob(['\ufeff'+[h.map(c).join(';'),...r].join('\r\n')], {
+        filename:'meli-gymnastiriou.csv',data:new Blob(['\ufeff'+[h,...r].map(Csv.row).join('\r\n')], {
           type:'text/csv;charset=utf-8'
         })
       })
     } catch (x) {
-      if (x.code!=='declined')toast('Σφάλμα εξαγωγής')
+      if (x.code!=='declined')this.toast('Σφάλμα εξαγωγής')
     }
   }
 }

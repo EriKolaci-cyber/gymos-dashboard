@@ -18,12 +18,15 @@ class Page {
   toast(m) {
     const t=$('#toast');
     t.textContent=m;
-    t.style.display='block';
-    setTimeout(()=>t.style.display='none',2800)
+    // A popover sits above an open dialog, so validation messages are never hidden behind it.
+    if (t.matches(':popover-open'))t.hidePopover();
+    t.showPopover();
+    clearTimeout(Page.toastTimer);
+    Page.toastTimer=setTimeout(()=>t.matches(':popover-open')&&t.hidePopover(),3200)
   }
 
   openDialog(h) {
-    $('#dc').innerHTML='<div class="bar" style="justify-content:flex-end;margin:0"><button class="btn s sm" onclick="dlg.close()">✕</button></div>'+h;
+    $('#dc').innerHTML='<div class="bar" style="justify-content:flex-end;margin:0"><button class="btn s sm" aria-label="Κλείσιμο" onclick="dlg.close()">✕</button></div>'+h;
     dlg.showModal()
   }
 
@@ -57,8 +60,8 @@ class FormPage extends Page {
   }
 
   subFields(ps,st) {
-    return `<div class="fr"><label>Πακέτο<select name="planId" id="pl" onchange="pc()">${this.planOpts(ps,!ps)}</select></label><label>Έναρξη<input type="date" name="start" value="${st||today()}"></label>
-<label>Τιμή (€)<input type="number" step="0.01" name="price" id="pr" value="${(D.plans.find(p=>p.id===ps)||{}).price||''}"></label><label>Πληρωμή τώρα (€)<input type="number" step="0.01" name="paid" value="0"></label></div>
+    return `<div class="fr"><label>Πακέτο<select name="planId" id="pl" onchange="pc()">${this.planOpts(ps,!ps)}</select></label><label>Έναρξη<input type="date" name="start" required value="${st||today()}"></label>
+<label>Τιμή (€)<input type="number" min="0" step="0.01" name="price" id="pr" value="${(D.plans.find(p=>p.id===ps)||{}).price||''}"></label><label>Πληρωμή τώρα (€)<input type="number" min="0" step="0.01" name="paid" value="0"></label></div>
 <label>Τρόπος πληρωμής<select name="method">${Object.entries(METH).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>`;
   }
 
