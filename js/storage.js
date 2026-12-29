@@ -146,5 +146,5 @@ class DemoBanner {
 }
 
 const demoDatabase = new LocalDatabase("gymos_demo_v2");
-window.claude = new LocalRuntime(demoDatabase);
+window.gymRuntime = new LocalRuntime(demoDatabase);
 new DemoBanner(demoDatabase).show();

@@ -14,7 +14,7 @@ class ReportsPage extends ChartPage {
   }
 
   async exportCsv() {
-    const dl=await window.claude?.use('downloads');
+    const dl=await window.gymRuntime?.use('downloads');
     if (!dl)return this.toast('Η εξαγωγή δεν είναι διαθέσιμη');
     const h=['Ονοματεπώνυμο','Τηλέφωνο','Email','Εγγραφή','Συνδρομή','Έναρξη','Λήξη','Οφειλή','Κατάσταση'];
     const r=D.members.map(m=> {

@@ -32,7 +32,7 @@ class GymApp {
 
   async init() {
     this.buildNav();
-    const runtime = window.claude;
+    const runtime = window.gymRuntime;
     db = runtime && await runtime.use('db');
     const user = runtime && await runtime.use('user');
     if (!db) { $('#main').innerHTML = '<div class="empty">Δεν βρέθηκε βάση δεδομένων.</div>'; return; }
