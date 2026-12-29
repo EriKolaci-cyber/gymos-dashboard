@@ -36,6 +36,11 @@ class Page {
     return s.cancelled?'ακυρώθηκε':d<0?`έληξε πριν ${-d} ημ.`:d===0?'λήγει σήμερα':`σε ${d} ημ.`;
   }
 
+  /** One-tap filter with counts; empty choices are left out. `field` is the entry of F that holds the choice. */
+  statusFilter(field,choices) {
+    return `<div class="seg" role="group" aria-label="Κατάσταση">${choices.filter(([key,,count])=>count||!key||F[field]===key).map(([key,label,count])=>`<button aria-pressed="${F[field]===key}" onclick="F.${field}='${key}';render();$('.seg [aria-pressed=true]').focus()">${label} <span>${count}</span></button>`).join('')}</div>`;
+  }
+
   table(h,r,cls) {
     return r.length?`<div class="tw"><table class="${cls||''}"><tr>${h.map(x=>x===null?'<th class="act"></th>':`<th>${x}</th>`).join('')}</tr>${r.join('')}</table></div>`:'<div class="empty">Δεν υπάρχουν εγγραφές.</div>';
   }

@@ -18,7 +18,7 @@ const { euro: eur } = Money;
 const MN = DateUtil.MONTHS_SHORT;
 const NAV=[['dash','Επισκόπηση'],['members','Μέλη'],['subs','Συνδρομές'],['exp','Λήξεις'],['fin','Οικονομικά'],['rep','Αναφορές']];
 const gym = new GymLedger(), D = gym.data, got = {};
-let db, admin = false, page = 'dash', F = { q: '', st: '', pay: '', subs: '' };
+let db, admin = false, page = 'dash', F = { q: '', st: '', subs: '' };
 const METH={cash:'Μετρητά',card:'Κάρτα',bank:'Τραπεζική μεταφορά'};
 /* ---- derived values (rules live in GymLedger / SubscriptionStatus) ---- */
 const paidOf = s => gym.paidFor(s), dueOf = s => gym.dueFor(s);

@@ -12,6 +12,7 @@
 - An early renewal starts the day after the current period ends
 - Members, subscriptions and payments show only the key facts in each row; the rest is in the member's profile
 - Subscriptions list one line per member, with the full history one tap away
+- Status filters with counts: one tap shows only active, expired or unpaid entries
 
 ### Fixed
 - A member who renewed early no longer loses the active status

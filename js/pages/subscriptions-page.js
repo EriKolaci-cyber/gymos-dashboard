@@ -7,13 +7,14 @@ class SubscriptionsPage extends FormPage {
     const plan=p=>`<b>${esc(p.name)}</b><span>${eur(p.price)}</span><small>${length(p)}</small>`;
     const plans=D.plans.map(p=>admin?`<button class="plan" aria-label="Επεξεργασία πακέτου ${esc(p.name)}" onclick="planForm('${p.id}')">${plan(p)}</button>`:`<div class="plan">${plan(p)}</div>`).join('');
     // By default one line per member; earlier periods are one tap away and in each member's profile.
-    const all=F.subs==='all',rows=D.subs.filter(s=>all||(cur(s.memberId)||{}).id===s.id).sort((a,b)=>all?b.start.localeCompare(a.start):a.end.localeCompare(b.end)).slice(0,150).map(s=> {
+    const all=F.subs==='all',latest=D.subs.filter(s=>(cur(s.memberId)||{}).id===s.id),inStatus=st=>latest.filter(s=>!st||sst(s)===st);
+    const rows=(all?[...D.subs]:inStatus(F.subs)).sort((a,b)=>all?b.start.localeCompare(a.start):a.end.localeCompare(b.end)).slice(0,150).map(s=> {
       const m=D.members.find(x=>x.id===s.memberId),name=m?m.name:'(διαγραμμένο)',due=dueOf(s),renew=m&&!all&&diff(gym.coveredUntil(m.id)||s.end,today())<=30;
       return `<tr${m?` class="cl" tabindex="0" onclick="profile('${m.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)profile('${m.id}')"`:''}><td><b>${esc(name)}</b><small>${esc(s.planName)} · ${eur(s.price)}</small></td><td>${fd(s.end)}<small>${this.until(s)}</small></td><td>${bd(sst(s),scl(sst(s)))}${due>0?`<small class="bad">Οφειλή ${eur(due)}</small>`:''}</td><td class="act">${renew?`<button class="btn sm" onclick="event.stopPropagation();renewForm('${m.id}')">Ανανέωση</button>`:''}</td></tr>`
     });
-    const view=(key,label)=>`<button aria-pressed="${(all?'all':'')===key}" onclick="F.subs='${key}';render()">${label}</button>`;
+    const views=[['','Όλες'],['Ενεργή','Ενεργές'],['Έληξε','Έληξαν'],['Μελλοντική','Μελλοντικές'],['Ακυρωμένη','Ακυρωμένες']].map(([key,label])=>[key,label,inStatus(key).length]);
     return `<h1>Συνδρομές</h1><section class="plans" aria-label="Πακέτα συνδρομών">${plans}${admin?`<button class="plan add" onclick="planForm()">+ Νέο πακέτο</button>${D.plans.length?'':'<button class="plan add" onclick="seedPlans()">Δημιουργία βασικών πακέτων</button>'}`:''}</section>
-  <div class="card"><div class="seg" role="group" aria-label="Προβολή συνδρομών">${view('','Τρέχουσες')}${view('all','Όλο το ιστορικό')}</div>${this.table(['Μέλος','Λήξη','Κατάσταση',null],rows,'fit')}</div>`
+  <div class="card">${this.statusFilter('subs',[...views,['all','Ιστορικό',D.subs.length]])}${this.table(['Μέλος','Λήξη','Κατάσταση',null],rows,'fit')}</div>`
   }
 
   /** Checks the subscription fields of a form; returns a message or null. */

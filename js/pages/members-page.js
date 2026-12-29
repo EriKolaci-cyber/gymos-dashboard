@@ -3,17 +3,16 @@
 /** Members: list, filters, member forms, profile and deletion. */
 class MembersPage extends FormPage {
   render() {
-    const q=Html.searchable(F.q);
-    let l=D.members.filter(m=>(!q||Html.searchable(m.name).includes(q)||(m.phone||'').includes(q))&&(!F.st||mst(m.id)===F.st)&&(!F.pay||(F.pay==='due'?mdue(m.id)>0:mdue(m.id)===0)));
+    const q=Html.searchable(F.q),found=D.members.filter(m=>!q||Html.searchable(m.name).includes(q)||(m.phone||'').includes(q));
+    const inStatus=(m,st)=>!st||(st==='due'?mdue(m.id)>0:mst(m.id)===st);
+    const l=found.filter(m=>inStatus(m,F.st));
     l.sort((a,b)=>(a.name||'').localeCompare(b.name||'','el'));
     const rows=l.map(m=> {
       const s=cur(m.id),st=mst(m.id),du=mdue(m.id);
       return `<tr class="cl" tabindex="0" onclick="profile('${m.id}')" onkeydown="if(event.key==='Enter')profile('${m.id}')"><td><b>${esc(m.name)}</b><small>${esc(m.phone)||'—'}</small></td><td>${s?`${esc(s.planName)}<small>${fd(s.end)} · ${this.until(s)}</small>`:'—'}</td><td>${bd(st,scl(st))}${du>0?`<small class="bad">Οφειλή ${eur(du)}</small>`:''}</td></tr>`
     });
-    return `<h1>Μέλη</h1><div class="bar"><input aria-label="Αναζήτηση μέλους" placeholder="Αναζήτηση με όνομα ή τηλέφωνο" value="${esc(F.q)}" oninput="F.q=this.value;keep(this)"><select aria-label="Κατάσταση" onchange="F.st=this.value;render()"><option value="">Όλες οι καταστάσεις</option>${['Ενεργή','Έληξε','Μελλοντική','Ακυρωμένη','Χωρίς συνδρομή'].map(x=>`<option ${F.st===x?'selected':''}>${x}</option>`).join('')}</select>
-  <select aria-label="Πληρωμές" onchange="F.pay=this.value;render()"><option value="">Όλες οι πληρωμές</option><option value="due" ${F.pay==='due'?'selected':''}>Ανεξόφλητες</option><option value="paid" ${F.pay==='paid'?'selected':''}>Εξοφλημένες</option></select>
-  <button class="btn" onclick="memberForm()">+ Νέο μέλος</button><button class="btn s" onclick="exportCsv()">Εξαγωγή CSV</button></div>
-  <div class="card">${this.table(['Μέλος','Συνδρομή','Κατάσταση'],rows,'fit')}</div>`
+    return `<h1>Μέλη</h1><div class="bar"><input aria-label="Αναζήτηση μέλους" placeholder="Αναζήτηση με όνομα ή τηλέφωνο" value="${esc(F.q)}" oninput="F.q=this.value;keep(this)"><button class="btn" onclick="memberForm()">+ Νέο μέλος</button><button class="btn s" onclick="exportCsv()">Εξαγωγή CSV</button></div>
+  <div class="card">${this.statusFilter('st',[['','Όλα'],['Ενεργή','Ενεργές'],['Έληξε','Έληξαν'],['Μελλοντική','Μελλοντικές'],['Ακυρωμένη','Ακυρωμένες'],['Χωρίς συνδρομή','Χωρίς συνδρομή'],['due','Με οφειλή']].map(([key,label])=>[key,label,found.filter(m=>inStatus(m,key)).length]))}${this.table(['Μέλος','Συνδρομή','Κατάσταση'],rows,'fit')}</div>`
   }
 
   keep(el) {
